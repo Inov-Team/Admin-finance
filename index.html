@@ -1,0 +1,422 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pilotage Inov Team Group</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE  : salle de pilotage d'un comité de direction : nette, dense, lumineuse.
+IDEA   : le mois en cours face à son prévisionnel, lu en un coup d'œil.
+PICTURE: grand chiffre d'affaires du mois sur une courbe lumineuse aux couleurs du dégradé Inov Team.
+COLOUR : fond lavande clair #f5f3fc, surfaces blanches, texte marine #141a4a, dégradé de charte #0044ff, #874fd0, #c935a6 ; vert #3ddc97, rouge #ff5c7a pour les écarts.
+TYPE   : Plus Jakarta Sans, chiffres tabulaires.
+LAYOUT : barre de commande, bloc héros CA plus jauge point mort, tuiles avec mini courbes, sociétés, graphiques, tableau des 11 indicateurs.
+*/
+:root{--bg:#f5f3fc;--s1:#fff;--s2:#f0edfa;--line:#e8e4f4;--ink:#141a4a;--mut:#5e5a82;--dim:#8f8bb0;--blue:#2f6bff;--vio:#874fd0;--pink:#c935a6;--ok:#0e9f6e;--ko:#e0325a;--grad:linear-gradient(100deg,#0044ff,#874fd0 55%,#c935a6)}
+*{box-sizing:border-box;min-width:0}
+html{background:var(--bg)}
+body{margin:0;color:var(--ink);font:15px/1.5 "Plus Jakarta Sans",system-ui,sans-serif;-webkit-font-smoothing:antialiased;overflow-x:clip;
+background:radial-gradient(900px 500px at 8% -10%,rgba(0,68,255,.10),transparent 60%),radial-gradient(800px 500px at 100% 0%,rgba(201,53,166,.09),transparent 60%),var(--bg);min-height:100vh}
+.num{font-variant-numeric:tabular-nums}
+.wrap{width:min(1380px,100% - 40px);margin:0 auto}
+button{font-family:inherit}
+/* barre */
+.bar{position:sticky;top:0;z-index:20;backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);background:rgba(255,255,255,.82);border-bottom:1px solid var(--line)}
+.bar .wrap{display:flex;flex-wrap:wrap;align-items:center;gap:14px 22px;padding:14px 0}
+.brand{display:flex;align-items:center;gap:12px;margin-right:auto}
+.brand img{height:42px}
+.brand b{display:block;font-size:17px;font-weight:800;letter-spacing:-.01em}
+.brand span{font-size:12.5px;color:var(--mut)}
+.demo{font-size:12px;color:#a8237f;border:1px solid rgba(201,53,166,.35);background:rgba(201,53,166,.07);border-radius:999px;padding:5px 12px;white-space:nowrap}
+.seg{display:flex;background:#f0edfa;border:1px solid var(--line);border-radius:999px;padding:4px;gap:2px;flex-wrap:wrap}
+.seg button{border:0;background:none;color:var(--mut);font-weight:600;font-size:13.5px;padding:8px 15px;border-radius:999px;cursor:pointer;min-height:38px;transition:color .2s,background .2s}
+.seg button:hover{color:var(--ink)}
+.seg button[aria-pressed=true]{background:var(--grad);color:#fff;box-shadow:0 6px 18px rgba(135,79,208,.3)}
+button:focus-visible{outline:2px solid #874fd0;outline-offset:2px}
+.months{display:flex;gap:6px;overflow-x:auto;padding:16px 0 4px;scrollbar-width:none}
+.months::-webkit-scrollbar{display:none}
+.months button{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--ink);font-weight:600;font-size:13px;padding:8px 14px;border-radius:12px;cursor:pointer;min-height:38px}
+.months button.fut{color:var(--dim)}
+.months button[aria-pressed=true]{background:var(--ink);color:#fff;border-color:var(--ink)}
+/* grille */
+main{padding:18px 0 60px}
+.g{display:grid;gap:16px}
+.hero{grid-template-columns:minmax(0,2.1fr) minmax(0,1fr)}
+.card{background:#fff;box-shadow:0 1px 2px rgba(20,26,74,.04),0 8px 28px rgba(20,26,74,.06);border:1px solid var(--line);border-radius:22px;padding:22px;position:relative;overflow:hidden}
+.card h3{margin:0;font-size:14px;font-weight:600;color:var(--mut)}
+.big{display:flex;flex-wrap:wrap;align-items:flex-end;gap:10px 18px;margin:8px 0 4px}
+.big .v{font-size:clamp(40px,5.4vw,68px);font-weight:800;letter-spacing:-.035em;line-height:1;background:linear-gradient(90deg,#141a4a,#5a2fc2 70%,#c935a6);-webkit-background-clip:text;background-clip:text;color:transparent}
+.meta{color:var(--mut);font-size:13.5px}
+.chip{display:inline-flex;align-items:center;gap:5px;font-size:13px;font-weight:700;border-radius:999px;padding:4px 10px;white-space:nowrap}
+.chip.up{background:#e3f6ee;color:var(--ok)}.chip.dn{background:#fde7ec;color:var(--ko)}.chip.na{background:#f0edfa;color:var(--mut)}
+.leg{display:flex;flex-wrap:wrap;gap:16px;font-size:12.5px;color:var(--mut);margin-top:14px}
+.leg i{display:inline-block;width:16px;height:3px;border-radius:2px;margin-right:7px;vertical-align:middle}
+.fig{position:relative;height:250px;margin-top:6px}.fig.s{height:190px}
+.fig svg{position:absolute;inset:0;width:100%;height:100%;overflow:visible}
+.tip{position:absolute;top:0;pointer-events:none;background:#141a4a;border:0;color:#fff;font-size:12.5px;border-radius:12px;padding:9px 12px;white-space:nowrap;opacity:0;transition:opacity .15s;z-index:3;box-shadow:0 10px 30px rgba(20,26,74,.25)}.tip span[style]{color:#c4c1e0!important}
+.tip b{display:block;margin-bottom:3px}
+/* jauge */
+.gauge{display:flex;flex-direction:column;align-items:center;text-align:center}
+.gauge svg{width:100%;max-width:300px;height:auto;margin-top:4px}
+.gauge .gv{font-size:42px;font-weight:800;letter-spacing:-.03em;margin-top:-62px}
+.gauge .gl{color:var(--mut);font-size:13px;margin:6px 0 18px}
+.duo{display:grid;grid-template-columns:1fr 1fr;gap:10px;width:100%;margin-top:auto}
+.duo>div{background:#f8f6fd;border:1px solid var(--line);border-radius:14px;padding:12px;text-align:left}
+.duo small{color:var(--mut);font-size:12px;display:block}
+.duo strong{font-size:19px;font-weight:800}
+/* tuiles */
+.tiles{grid-template-columns:repeat(6,minmax(0,1fr));margin-top:16px}
+.tile{padding:18px 18px 12px}
+.tile .v{font-size:clamp(22px,2vw,27px);font-weight:800;letter-spacing:-.02em;margin:6px 0 2px;white-space:nowrap}
+.tile .p{font-size:12.5px;color:var(--mut);white-space:nowrap}
+.tile .chip{margin-top:8px}
+.spark{height:44px;margin:10px -4px 0}
+.spark svg{width:100%;height:100%;display:block;overflow:visible}
+/* sociétés */
+.socs{grid-template-columns:repeat(3,minmax(0,1fr)) minmax(0,1.1fr);margin-top:16px}
+.soc .top{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:10px}
+.soc .name{font-weight:800;font-size:16px}
+.soc .dot{width:10px;height:10px;border-radius:50%;display:inline-block;margin-right:8px}
+.soc .v{font-size:26px;font-weight:800;letter-spacing:-.02em;margin:10px 0 0}
+.soc dl{display:grid;grid-template-columns:1fr auto;gap:6px 10px;margin:14px 0 0;font-size:13.5px}
+.soc dt{color:var(--mut)}.soc dd{margin:0;text-align:right;font-weight:700}
+.share{height:6px;border-radius:6px;background:#efecf8;margin-top:14px;overflow:hidden}
+.share i{display:block;height:100%;border-radius:6px;transition:width .6s cubic-bezier(.2,.7,.2,1)}
+.donut{display:flex;flex-direction:column;align-items:center;justify-content:center}
+.donut svg{width:170px;height:170px}
+.donut ul{list-style:none;padding:0;margin:14px 0 0;width:100%;font-size:13px}
+.donut li{display:flex;justify-content:space-between;padding:4px 0;color:var(--mut)}
+.donut li b{color:var(--ink)}
+.two{grid-template-columns:repeat(2,minmax(0,1fr));margin-top:16px}
+/* tableau */
+.tw{overflow-x:auto;margin-top:12px}
+table{width:100%;border-collapse:collapse;font-size:14px;min-width:820px}
+th,td{padding:13px 12px;text-align:right;white-space:nowrap}
+th:nth-child(-n+2),td:nth-child(-n+2){text-align:left;white-space:normal}
+thead th{font-size:12px;color:var(--dim);font-weight:700;border-bottom:1px solid var(--line)}
+tbody tr{border-bottom:1px solid var(--line);transition:background .15s}
+tbody tr:hover{background:#faf8ff}
+td.n{color:#874fd0;font-weight:800;width:34px}
+td.ok{color:var(--ok);font-weight:700}td.ko{color:var(--ko);font-weight:700}
+.eb{width:130px}
+.eb span{display:block;height:6px;background:#efecf8;border-radius:6px;position:relative}
+.eb i{position:absolute;top:0;bottom:0;border-radius:6px}
+.eb span::after{content:"";position:absolute;left:50%;top:-3px;bottom:-3px;width:1px;background:#c9c4e0}
+details{margin-top:16px}
+summary{cursor:pointer;font-weight:700}
+details p{color:var(--mut);font-size:13.5px}
+code{color:#6a3df0;word-break:break-all}
+textarea{width:100%;min-height:120px;background:#faf9fe;color:var(--ink);font:13px ui-monospace,Menlo,monospace;border:1px solid var(--line);border-radius:12px;padding:12px}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 22px;border:0;border-radius:999px;background:var(--grad);color:#fff;font-weight:700;font-size:14px;cursor:pointer;margin-top:10px;box-shadow:0 8px 24px rgba(135,79,208,.3)}
+.msg{font-size:13px;margin-left:12px}
+/* onglets et lecture rapide */
+.tabs{display:flex;gap:6px;margin-top:16px}
+.tabs button{border:1px solid var(--line);background:#fff;color:var(--mut);font-weight:700;font-size:14px;padding:10px 18px;border-radius:12px;cursor:pointer;min-height:42px}
+.tabs button[aria-selected=true]{background:var(--grad);color:#fff;border-color:transparent;box-shadow:0 6px 18px rgba(135,79,208,.3)}
+.ret{list-style:none;padding:0;margin:16px 0 0;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+.ret li{display:flex;gap:14px;align-items:flex-start;padding:14px 16px;border-radius:14px;background:#f8f6fd;font-size:15px;line-height:1.5}
+.ret .ic{flex:0 0 28px;height:28px;border-radius:50%;display:grid;place-items:center;font-weight:800;font-size:14px;color:#fff}
+.ic.ok{background:var(--ok)}.ic.ko{background:var(--ko)}.ic.neu{background:#874fd0}
+.note{margin:6px 0 0;color:var(--mut);font-size:13px}
+.pj{margin-top:14px}.pj .row{margin-bottom:16px}
+.pj .hd{display:flex;justify-content:space-between;align-items:baseline;gap:6px 12px;flex-wrap:wrap}
+.pj .l{color:var(--mut);font-size:13.5px;font-weight:600}.pj .v{font-size:24px;font-weight:800;letter-spacing:-.02em}
+.track{position:relative;height:10px;border-radius:6px;background:#efecf8;margin:8px 0 6px}
+.track i{position:absolute;top:0;bottom:0;border-radius:6px}
+.track .o{position:absolute;top:-5px;bottom:-5px;width:2px;background:var(--ink)}
+.pj small{color:var(--mut);font-size:12.5px}
+table.mini{min-width:0}
+table.mini th,table.mini td{display:table-cell!important}
+@media (max-width:900px){.ret{grid-template-columns:minmax(0,1fr)}}
+footer{color:var(--dim);font-size:12.5px;text-align:center;padding:10px 0 40px}
+@media (max-width:1200px){.tiles{grid-template-columns:repeat(3,minmax(0,1fr))}.socs{grid-template-columns:repeat(3,minmax(0,1fr))}.donut{grid-column:1/-1;flex-direction:row;gap:30px}.donut ul{max-width:280px;margin:0}}
+@media (max-width:900px){.hero,.two{grid-template-columns:minmax(0,1fr)}.socs{grid-template-columns:minmax(0,1fr)}.donut{flex-direction:column}}
+@media (max-width:700px){.bar{position:static}.bar .wrap{gap:10px}.seg{flex-wrap:nowrap;overflow-x:auto;max-width:100%;scrollbar-width:none}.seg button{flex:0 0 auto}.duo .chip{font-size:11.5px;padding:3px 8px}}
+@media (max-width:560px){table{min-width:0;font-size:12.5px}th,td{padding:10px 6px}th:nth-child(1),td:nth-child(1),th:nth-child(5),td:nth-child(5),th:nth-child(7),td:nth-child(7){display:none}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}.wrap{width:calc(100% - 24px)}.card{padding:18px;border-radius:18px}.fig{height:210px}.brand img{height:34px}}
+@media (prefers-reduced-motion:no-preference){
+ .rise{animation:rise .7s cubic-bezier(.2,.7,.2,1) both}
+ @keyframes rise{from{opacity:0;transform:translateY(14px)}}
+ .draw{stroke-dasharray:var(--len);stroke-dashoffset:var(--len);animation:draw 1.3s cubic-bezier(.4,0,.2,1) .15s forwards}
+ @keyframes draw{to{stroke-dashoffset:0}}
+ .fadein{animation:fi 1s ease .4s both}@keyframes fi{from{opacity:0}}
+}
+</style>
+</head>
+<body>
+<div class="bar">
+  <div class="wrap">
+    <div class="brand"><img src="assets/logo-group.webp" alt="Inov Team Group"><div><b>Pilotage du groupe</b><span>Prévisionnel et réel, mois par mois</span></div></div>
+    <span class="demo" id="demo">Chiffres fictifs</span>
+    <div class="seg" id="soc" role="group" aria-label="Périmètre"></div>
+    <div class="seg" id="sdtc" role="group" aria-label="Marge 18,16"><button data-v="avec" aria-pressed="true">18,16 avec SDTC et interco</button><button data-v="sans" aria-pressed="false">sans SDTC ni interco</button></div>
+  </div>
+</div>
+<main class="wrap">
+  <div class="tabs" role="tablist" aria-label="Vue"><button role="tab" id="tabD" aria-selected="true" aria-controls="vDash">Tableau de bord</button><button role="tab" id="tabQ" aria-selected="false" aria-controls="vQuick">Lecture rapide</button></div>
+  <div class="months" id="months" role="group" aria-label="Mois"></div>
+  <div id="vDash" role="tabpanel">
+
+  <section class="g hero" style="margin-top:14px">
+    <div class="card rise">
+      <h3 id="caTitle"></h3>
+      <div class="big"><span class="v num" id="caV"></span><span id="caChip"></span></div>
+      <div class="meta num" id="caMeta"></div>
+      <div class="leg"><span><i style="background:linear-gradient(90deg,#0044ff,#c935a6)"></i>Réel</span><span><i style="background:#b9b4d6"></i>Prévisionnel</span></div>
+      <div class="fig" id="fCA"></div>
+    </div>
+    <div class="card gauge rise" style="animation-delay:.08s">
+      <h3 style="align-self:flex-start">Couverture du point mort</h3>
+      <svg viewBox="0 0 240 150" aria-hidden="true">
+        <defs><linearGradient id="gg" x1="0" x2="1"><stop offset="0" stop-color="#0044ff"/><stop offset=".55" stop-color="#874fd0"/><stop offset="1" stop-color="#c935a6"/></linearGradient></defs>
+        <path d="M20 130 A100 100 0 0 1 220 130" fill="none" stroke="#efecf8" stroke-width="16" stroke-linecap="round"/>
+        <path id="garc" d="M20 130 A100 100 0 0 1 220 130" fill="none" stroke="url(#gg)" stroke-width="16" stroke-linecap="round" pathLength="100" stroke-dasharray="0 100" style="transition:stroke-dasharray .9s cubic-bezier(.2,.7,.2,1);filter:drop-shadow(0 4px 10px rgba(135,79,208,.35))"/>
+        <line x1="120" y1="22" x2="120" y2="44" stroke="#141a4a" stroke-width="2" opacity=".6"/>
+        <text x="120" y="16" text-anchor="middle" font-size="10" fill="#5e5a82">point mort</text>
+        <text x="20" y="148" text-anchor="middle" font-size="10" fill="#8f8bb0">0 %</text>
+        <text x="220" y="148" text-anchor="middle" font-size="10" fill="#8f8bb0">200 %</text>
+      </svg>
+      <div class="gv num" id="gV"></div>
+      <div class="gl" id="gL"></div>
+      <div class="duo">
+        <div><small>Point mort réel</small><strong class="num" id="pmV"></strong><div id="pmC"></div></div>
+        <div><small>Bénéfice du mois</small><strong class="num" id="bnV"></strong><div id="bnC"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="g tiles" id="tiles"></section>
+
+  <section class="g socs" id="socs"></section>
+
+  <section class="g two">
+    <div class="card"><h3>Bénéfice mensuel</h3><div class="leg"><span><i style="background:#ddd8ef"></i>Prévisionnel</span><span><i style="background:#0e9f6e"></i>Réel</span></div><div class="fig s" id="fB"></div></div>
+    <div class="card"><h3>Trésorerie fin de mois et balance client</h3><div class="leg"><span><i style="background:#2f6bff"></i>Trésorerie</span><span><i style="background:#c935a6"></i>Balance client</span></div><div class="fig s" id="fT"></div></div>
+  </section>
+
+  <section class="card" style="margin-top:16px">
+    <h3 id="subT"></h3>
+    <div class="tw"><table><thead><tr><th>#</th><th>Indicateur</th><th>Prévisionnel</th><th>Réel</th><th>Écart</th><th>Écart %</th><th></th></tr></thead><tbody id="tb"></tbody></table></div>
+  </section>
+  </div>
+  <div id="vQuick" role="tabpanel" hidden>
+    <section class="card" style="margin-top:14px"><h3 id="qTitle"></h3><p class="note" id="qNote"></p><ul class="ret" id="qList"></ul></section>
+    <section class="g two">
+      <div class="card"><h3>Projection fin d'année</h3><p class="note" id="qProjNote"></p><div class="pj" id="qProj"></div>
+        <div class="leg"><span><i style="background:linear-gradient(90deg,#0044ff,#c935a6)"></i>CA réel cumulé</span><span><i style="background:#c935a6"></i>Projection</span><span><i style="background:#b9b4d6"></i>Objectif cumulé</span></div><div class="fig s" id="fProj"></div></div>
+      <div class="card"><h3 id="n1Title"></h3><div class="tw"><table class="mini"><thead><tr><th>Indicateur</th><th id="n1A"></th><th id="n1B"></th><th>Évolution</th></tr></thead><tbody id="n1"></tbody></table></div>
+        <div class="leg"><span><i style="background:linear-gradient(90deg,#0044ff,#c935a6)"></i><span id="lgA"></span></span><span><i style="background:#b9b4d6"></i><span id="lgB"></span></span></div><div class="fig s" id="fN1"></div></div>
+    </section>
+  </div>
+
+  <details class="card">
+    <summary>Remplacer par vos données</summary>
+    <p>Collez un export CSV séparé par des points virgules, une ligne par mois et par société : <code>mois;societe;ca_prev;ca_reel;marge_prev;marge_reel;m1816a_prev;m1816a_reel;m1816s_prev;m1816s_reel;charges_prev;charges_reel;treso_prev;treso_reel;balance_prev;balance_reel</code>. Mois au format 2026-01 (ajoutez les lignes de l'année précédente pour la comparaison), société : Inov Team, Inov Team Labs ou DigiTeam. Le point mort et le bénéfice sont calculés.</p>
+    <textarea id="csv" aria-label="Données CSV"></textarea>
+    <button class="btn" id="load">Charger les données</button><span class="msg" id="msg" role="status"></span>
+  </details>
+</main>
+<footer>Inov Team Group · Pilotage interne</footer>
+<script>
+{
+const SOC=['Inov Team','Inov Team Labs','DigiTeam'];
+const COL={'Inov Team':'#2f6bff','Inov Team Labs':'#874fd0','DigiTeam':'#c935a6'};
+const MOIS=['Janv.','Févr.','Mars','Avr.','Mai','Juin','Juil.','Août','Sept.','Oct.','Nov.','Déc.'];
+const KEYS=['ca','marge','m1816a','m1816s','charges','treso','balance'];
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+let YEAR=2026,data=[],cur={soc:'Groupe',m:10,sdtc:'avec'},first=true;
+const fmt=new Intl.NumberFormat('fr-FR',{maximumFractionDigits:0});
+const eur=v=>fmt.format(Math.round(v))+' €';
+const keur=v=>Math.abs(v)>=999500?(v/1e6).toLocaleString('fr-FR',{minimumFractionDigits:2,maximumFractionDigits:2})+' M€':fmt.format(Math.round(v/1000))+' k€';
+const pc1=v=>v.toFixed(1).replace('.',',');
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const $=id=>document.getElementById(id);
+
+function seed(){
+  let x=7;const r=()=>(x=(x*16807)%2147483647)/2147483647;
+  const base={'Inov Team':{ca:540000,tm:.22,ch:88000,tr:620000,bl:780000},'Inov Team Labs':{ca:92000,tm:.30,ch:21000,tr:140000,bl:120000},'DigiTeam':{ca:64000,tm:.24,ch:12500,tr:95000,bl:88000}};
+  const season=[.96,.98,1.02,1.0,.97,1.0,.92,.78,1.01,1.05,1.04,.95];const out=[];
+  SOC.forEach(s=>{const b=base[s];let tp=b.tr,tr=b.tr;
+    for(let m=0;m<12;m++){const grow=1+m*.006,cap=b.ca*season[m]*grow,car=m<=10?cap*(0.93+r()*.12):null,tm=b.tm,tmr=tm+(r()-.5)*.03;
+      const mp=cap*tm,mr=car==null?null:car*tmr,ap=mp*.94,ar=mr==null?null:mr*(.93+r()*.02),sp=mp*.88,sr=mr==null?null:mr*(.86+r()*.03),chp=b.ch,chr=car==null?null:b.ch*(.97+r()*.08);
+      tp+=(mp-chp)*.8;if(car!=null)tr+=(mr-chr)*.8+(r()-.5)*18000;
+      out.push({y:2026,m,s,ca:[cap,car],marge:[mp,mr],m1816a:[ap,ar],m1816s:[sp,sr],charges:[chp,chr],treso:[tp,car==null?null:tr],balance:[b.bl*grow*season[m],car==null?null:b.bl*grow*season[m]*(0.95+r()*.15)]});}});
+  let z=11;const q=()=>(z=(z*16807)%2147483647)/2147483647;
+  SOC.forEach(s=>{const b=base[s];let tr=b.tr*.86;
+    for(let m=0;m<12;m++){const k=.9*(1+m*.005),cap=b.ca*season[m]*k,car=cap*(0.94+q()*.1),tmr=b.tm-.008+(q()-.5)*.03,mp=cap*b.tm,mr=car*tmr,chp=b.ch*.93,chr=chp*(.97+q()*.07);tr+=(mr-chr)*.8+(q()-.5)*15000;
+      out.push({y:2025,m,s,ca:[cap,car],marge:[mp,mr],m1816a:[mp*.94,mr*.94],m1816s:[mp*.88,mr*.87],charges:[chp,chr],treso:[tr,tr],balance:[b.bl*.9*season[m],b.bl*.9*season[m]*(0.97+q()*.12)]});}});
+  return out;
+}
+data=seed();
+function agg(m,soc,y=YEAR){
+  const rows=data.filter(d=>d.y===y&&d.m===m&&(soc==='Groupe'||d.s===soc)),o={};
+  KEYS.forEach(k=>{const p=rows.reduce((a,d)=>a+d[k][0],0),has=rows.length&&rows.every(d=>d[k][1]!=null);o[k]=[p,has?rows.reduce((a,d)=>a+d[k][1],0):null]});
+  const pm=i=>{const tm=o.marge[i]/o.ca[i];return o.charges[i]==null||!tm?null:o.charges[i]/tm};
+  o.pm=[pm(0),o.ca[1]==null?null:pm(1)];o.ben=[o.marge[0]-o.charges[0],o.marge[1]==null?null:o.marge[1]-o.charges[1]];
+  o.tm=[o.marge[0]/o.ca[0]*100,o.ca[1]==null?null:o.marge[1]/o.ca[1]*100];
+  return o;
+}
+const lastReal=()=>{let l=0;for(let m=0;m<12;m++)if(data.some(d=>d.y===YEAR&&d.m===m&&d.ca[1]!=null))l=m;return l};
+const series=(k,soc,y=YEAR)=>Array.from({length:12},(_,m)=>agg(m,soc,y)[k]);
+function chip(p,r,inv,pt){if(r==null)return '<span class="chip na">Réel à venir</span>';const d=r-p,good=inv?d<=0:d>=0,ar=d>=0?'▲':'▼';
+  if(pt)return `<span class="chip ${good?'up':'dn'}">${ar} ${d>=0?'+':''}${pc1(d)} pt</span>`;
+  return `<span class="chip ${good?'up':'dn'} num">${ar} ${d>=0?'+':''}${pc1(p?d/Math.abs(p)*100:0)} % · ${d>=0?'+':''}${keur(d)}</span>`}
+
+// compteurs animés
+const prev=new Map();
+function count(el,to,f){const from=prev.get(el)??to*.6;prev.set(el,to);if(RM||to==null){el.textContent=to==null?'à venir':f(to);return}
+  const t0=performance.now(),dur=800;cancelAnimationFrame(el._r);const step=t=>{const k=Math.min(1,(t-t0)/dur),e=1-Math.pow(1-k,3);el.textContent=f(from+(to-from)*e);if(k<1)el._r=requestAnimationFrame(step)};el._r=requestAnimationFrame(step)}
+
+// courbes lissées
+function smooth(p){if(p.length<2)return '';let d=`M${p[0][0]},${p[0][1]}`;for(let i=0;i<p.length-1;i++){const a=p[i-1]||p[i],b=p[i],c=p[i+1],e=p[i+2]||c;d+=` C${b[0]+(c[0]-a[0])/6},${b[1]+(c[1]-a[1])/6} ${c[0]-(e[0]-b[0])/6},${c[1]-(e[1]-b[1])/6} ${c[0]},${c[1]}`}return d}
+let uid=0;
+function chart(el,cfg){
+  const W=el.clientWidth,H=el.clientHeight;if(!W)return;const sm=W<520,pl=sm?42:54,pr=8,pt=12,pb=26,iw=W-pl-pr,ih=H-pt-pb,bw=iw/12,id='c'+(uid++);
+  const vals=cfg.series.flatMap(s=>s.v).filter(v=>v!=null);let mx=Math.max(...vals,0),mn=Math.min(...vals,0);
+  if(cfg.zoom){const lo=Math.min(...vals);mn=lo*.85}mx=mx*1.08;if(mn<0&&!cfg.zoom)mn*=1.2;
+  const y=v=>pt+ih-(v-mn)/(mx-mn)*ih,x=i=>pl+bw*i+bw/2;
+  let s=`<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="${esc(cfg.label)}"><defs>
+  <linearGradient id="${id}l" x1="0" x2="1"><stop offset="0" stop-color="#2f6bff"/><stop offset=".55" stop-color="#874fd0"/><stop offset="1" stop-color="#c935a6"/></linearGradient>
+  <linearGradient id="${id}a" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#874fd0" stop-opacity=".22"/><stop offset="1" stop-color="#874fd0" stop-opacity="0"/></linearGradient>
+  <filter id="${id}g" x="-20%" y="-50%" width="140%" height="200%"><feGaussianBlur stdDeviation="4" result="b"/><feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge></filter></defs>`;
+  for(let i=0;i<=3;i++){const v=mn+(mx-mn)*i/3;s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(v)}" y2="${y(v)}" stroke="#efecf8"/><text x="${pl-8}" y="${y(v)+4}" text-anchor="end" font-size="10.5" fill="#8f8bb0">${keur(v)}</text>`}
+  if(mn<0)s+=`<line x1="${pl}" x2="${W-pr}" y1="${y(0)}" y2="${y(0)}" stroke="#c9c4e0"/>`;
+  MOIS.forEach((m,i)=>{if(!sm||i%2===0)s+=`<text x="${x(i)}" y="${H-6}" text-anchor="middle" font-size="10.5" fill="${i===cur.m?'#141a4a':'#8f8bb0'}" font-weight="${i===cur.m?700:500}">${m}</text>`});
+  s+=`<rect x="${pl+bw*cur.m+2}" y="${pt}" width="${bw-4}" height="${ih}" rx="8" fill="rgba(135,79,208,.07)"/>`;
+  const bars=cfg.series.filter(z=>z.t==='bar'),nb=bars.length;
+  bars.forEach((se,k)=>se.v.forEach((v,i)=>{if(v==null)return;const w=bw*.62/nb,xx=pl+bw*i+bw*.19+w*k,h=Math.abs(y(v)-y(Math.max(mn,0)));const y0=v>=0?y(v):y(0);s+=`<rect x="${xx}" y="${y0}" width="${w-2}" height="${Math.max(h,1)}" rx="${Math.min(4,w/3)}" fill="${se.c}" ${se.c.startsWith('#3d')&&v<0?'fill-opacity=".9"':''}/>`}));
+  cfg.series.filter(z=>z.t==='line').forEach(se=>{const p=se.v.map((v,i)=>v==null?null:[x(i),y(v)]).filter(Boolean);if(!p.length)return;const d=smooth(p);
+    if(se.area)s+=`<path d="${d} L${p[p.length-1][0]},${pt+ih} L${p[0][0]},${pt+ih} Z" fill="url(#${id}a)" class="${first?'fadein':''}"/>`;
+    const st=se.c==='grad'?`url(#${id}l)`:se.c;
+    s+=`<path d="${d}" fill="none" stroke="${st}" stroke-width="${se.w||2.5}" stroke-linecap="round" ${se.d?'stroke-dasharray="4 6" opacity=".55"':''} ${se.glow?`filter="url(#${id}g)"`:''} class="${first&&!se.d?'draw':''}" style="--len:${iw*2}"/>`;
+    if(se.dot){const i=se.v.findIndex((v,j)=>j===cur.m);if(se.v[cur.m]!=null)s+=`<circle cx="${x(cur.m)}" cy="${y(se.v[cur.m])}" r="6" fill="#fff" stroke="#c935a6" stroke-width="3"/>`}});
+  s+=`<line class="cross" x1="0" x2="0" y1="${pt}" y2="${pt+ih}" stroke="#b9b4d6" stroke-dasharray="3 4" opacity="0"/><rect class="hit" x="${pl}" y="${pt}" width="${iw}" height="${ih}" fill="transparent" style="cursor:pointer"/></svg><div class="tip"></div>`;
+  el.innerHTML=s;
+  const tip=el.querySelector('.tip'),hit=el.querySelector('.hit'),cr=el.querySelector('.cross');
+  const idx=e=>{const r=el.getBoundingClientRect();return Math.min(11,Math.max(0,Math.floor((e.clientX-r.left-pl)/bw)))};
+  hit.addEventListener('pointermove',e=>{const i=idx(e);tip.innerHTML=`<b>${MOIS[i]} ${YEAR}</b>`+cfg.series.map(se=>`<span style="color:var(--mut)">${esc(se.n)}</span> <span class="num">${se.v[i]==null?'à venir':eur(se.v[i])}</span>`).join('<br>');tip.style.opacity=1;tip.style.left=Math.max(0,Math.min(x(i)+14,W-tip.offsetWidth))+'px';cr.setAttribute('x1',x(i));cr.setAttribute('x2',x(i));cr.setAttribute('opacity',1)});
+  hit.addEventListener('pointerleave',()=>{tip.style.opacity=0;cr.setAttribute('opacity',0)});
+  hit.addEventListener('click',e=>setMonth(idx(e)));
+}
+function spark(v,c,i0){const W=200,H=44,vals=v.filter(z=>z!=null);if(vals.length<2)return '';const mn=Math.min(...vals),mx=Math.max(...vals),r=mx-mn||1;
+  const p=v.map((z,i)=>z==null?null:[i/11*W,H-4-(z-mn)/r*(H-8)]).filter(Boolean),d=smooth(p),g='s'+(uid++);
+  return `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="none" aria-hidden="true"><defs><linearGradient id="${g}" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${c}" stop-opacity=".18"/><stop offset="1" stop-color="${c}" stop-opacity="0"/></linearGradient></defs><path d="${d} L${p[p.length-1][0]},${H} L0,${H} Z" fill="url(#${g})"/><path d="${d}" fill="none" stroke="${c}" stroke-width="2" vector-effect="non-scaling-stroke"/>${v[i0]!=null?`<circle cx="${i0/11*W}" cy="${H-4-(v[i0]-mn)/r*(H-8)}" r="3.5" fill="#fff" stroke="${c}" stroke-width="2"/>`:''}</svg>`}
+
+function render(){
+  const S=cur.soc,a=agg(cur.m,S),mk=cur.sdtc==='avec'?'m1816a':'m1816s',lab=S==='Groupe'?'Groupe':S;
+  // héros
+  $('caTitle').textContent=`Chiffre d'affaires · ${lab} · ${MOIS[cur.m]} ${YEAR}`;
+  count($('caV'),a.ca[1],keur);$('caChip').innerHTML=chip(a.ca[0],a.ca[1]);
+  const ytdR=series('ca',S).slice(0,cur.m+1).reduce((s,x)=>s+(x[1]??0),0),ytdP=series('ca',S).slice(0,cur.m+1).reduce((s,x)=>s+x[0],0);
+  $('caMeta').textContent=`Prévisionnel ${keur(a.ca[0])} · Cumul annuel ${keur(ytdR)} pour ${keur(ytdP)} prévus`;
+  // jauge
+  const cov=a.ca[1]==null||!a.pm[1]?null:a.ca[1]/a.pm[1]*100;
+  $('garc').setAttribute('stroke-dasharray',`${cov==null?0:Math.min(cov/2,100)} 100`);
+  count($('gV'),cov,v=>Math.round(v)+' %');
+  $('gL').textContent=cov==null?'Réel à venir':cov>=100?`Le CA dépasse le point mort de ${keur(a.ca[1]-a.pm[1])}`:`Il manque ${keur(a.pm[1]-a.ca[1])} pour atteindre le point mort`;
+  count($('pmV'),a.pm[1],keur);$('pmC').innerHTML=chip(a.pm[0],a.pm[1],1);
+  count($('bnV'),a.ben[1],keur);$('bnC').innerHTML=chip(a.ben[0],a.ben[1]);
+  // tuiles
+  const T=[['Marge','marge','#2f6bff'],[`Marge 18,16 ${cur.sdtc==='avec'?'avec SDTC':'sans SDTC'}`,mk,'#874fd0'],['Taux de marge','tm','#c935a6',0,1],['Bénéfice','ben','#14b47c'],['Trésorerie fin de mois','treso','#2f6bff'],['Balance client','balance','#d64aae',1]];
+  const tiles=$('tiles');if(!tiles.children.length)tiles.innerHTML=T.map((_,i)=>`<div class="card tile rise" style="animation-delay:${.12+i*.05}s"><h3></h3><div class="v num"></div><div class="p num"></div><div class="c"></div><div class="spark"></div></div>`).join('');
+  T.forEach(([l,k,c,inv,pt],i)=>{const el=tiles.children[i],v=a[k],sr=series(k,S).map(z=>z[1]);el.querySelector('h3').textContent=l;
+    count(el.querySelector('.v'),v[1],pt?z=>pc1(z)+' %':keur);el.querySelector('.p').textContent='Prévisionnel '+(pt?pc1(v[0])+' %':keur(v[0]));el.querySelector('.c').innerHTML=chip(v[0],v[1],inv,pt);el.querySelector('.spark').innerHTML=spark(sr,c,cur.m)});
+  // sociétés
+  const g=agg(cur.m,'Groupe'),tot=g.ca[1]||g.ca[0];
+  const socs=$('socs');
+  socs.innerHTML=SOC.map((s,i)=>{const b=agg(cur.m,s),ca=b.ca[1]??b.ca[0],sh=ca/tot*100,on=S===s;return `<div class="card soc rise" style="animation-delay:${first?.4+i*.06:0}s;${on?'border-color:'+COL[s]+';box-shadow:0 0 0 1px '+COL[s]+' inset':''}">
+    <div class="top"><span class="name"><span class="dot" style="background:${COL[s]};box-shadow:0 0 0 3px ${COL[s]}22"></span>${esc(s)}</span>${chip(b.ca[0],b.ca[1])}</div>
+    <div class="v num">${b.ca[1]==null?'à venir':keur(b.ca[1])}</div><div class="meta">CA réel, ${pc1(sh)} % du groupe</div>
+    <div class="share"><i style="width:${sh}%;background:${COL[s]}"></i></div>
+    <dl class="num"><dt>Marge</dt><dd>${b.marge[1]==null?'à venir':keur(b.marge[1])}</dd><dt>Point mort</dt><dd>${b.pm[1]==null?'à venir':keur(b.pm[1])}</dd><dt>Bénéfice</dt><dd style="color:${(b.ben[1]??0)>=0?'var(--ok)':'var(--ko)'}">${b.ben[1]==null?'à venir':keur(b.ben[1])}</dd><dt>Trésorerie</dt><dd>${b.treso[1]==null?'à venir':keur(b.treso[1])}</dd><dt>Balance client</dt><dd>${b.balance[1]==null?'à venir':keur(b.balance[1])}</dd></dl></div>`}).join('')+donut(tot);
+  // graphiques
+  drawAll();
+  // tableau
+  const G=agg(cur.m,'Groupe'),sl=S==='Groupe'?'par société (voir détail)':S;
+  const R=[['CA global (Team, Labs, DigiTeam)',G.ca],['CA '+sl,a.ca],['Marge globale',a.marge],['Marge 18,16 avec SDTC et interco',a.m1816a],['Marge 18,16 sans SDTC ni interco',a.m1816s],['Point mort global',G.pm,1],['Point mort '+sl,a.pm,1],['Bénéfice groupe',G.ben],['Bénéfice '+sl,a.ben],['Trésorerie fin de mois',a.treso],['Balance client',a.balance,1]];
+  $('subT').textContent=`Les 11 indicateurs · ${lab} · ${MOIS[cur.m]} ${YEAR}`;
+  $('tb').innerHTML=R.map(([l,[p,r],inv],i)=>{const d=r==null?null:r-p,good=d==null?null:(inv?d<=0:d>=0),pc=d==null||!p?null:d/Math.abs(p)*100,cl=good==null?'':good?'ok':'ko',w=pc==null?0:Math.min(Math.abs(pc),10)*5;
+    return `<tr><td class="n">${i+1}</td><td>${esc(l)}</td><td class="num">${eur(p)}</td><td class="num">${r==null?'à venir':eur(r)}</td><td class="num ${cl}">${d==null?'':(d>=0?'+':'')+eur(d)}</td><td class="num ${cl}">${pc==null?'':(pc>=0?'+':'')+pc1(pc)+' %'}</td><td class="eb"><span>${pc==null?'':`<i style="${pc>=0?'left:50%':'right:50%'};width:${w}%;background:${good?'var(--ok)':'var(--ko)'}"></i>`}</span></td></tr>`}).join('');
+  renderQuick();
+  first=false;
+}
+function donut(tot){const R=60,C=2*Math.PI*R;let off=0,arcs='',li='';SOC.forEach(s=>{const b=agg(cur.m,s),v=b.ca[1]??b.ca[0],f=v/tot;arcs+=`<circle cx="85" cy="85" r="${R}" fill="none" stroke="${COL[s]}" stroke-width="20" stroke-dasharray="${f*C-3} ${C}" stroke-dashoffset="${-off*C}" transform="rotate(-90 85 85)"/>`;off+=f;li+=`<li><span><span class="dot" style="background:${COL[s]};width:8px;height:8px;border-radius:50%;display:inline-block;margin-right:8px"></span>${esc(s)}</span><b class="num">${pc1(f*100)} %</b></li>`});
+  return `<div class="card donut rise" style="animation-delay:${first?.58:0}s"><h3 style="align-self:flex-start;margin-bottom:8px">Répartition du CA</h3><svg viewBox="0 0 170 170" role="img" aria-label="Répartition du CA par société">${arcs}<text x="85" y="82" text-anchor="middle" font-size="11" fill="#5e5a82">Groupe</text><text x="85" y="100" text-anchor="middle" font-size="17" font-weight="800" fill="#141a4a">${keur(tot)}</text></svg><ul>${li}</ul></div>`}
+function drawAll(){
+  drawQuick();
+  const S=cur.soc,ca=series('ca',S),bn=series('ben',S),tr=series('treso',S),bl=series('balance',S);
+  chart($('fCA'),{label:'CA réel et prévisionnel',zoom:1,series:[{t:'line',n:'Prévisionnel',c:'#9d98c0',d:1,w:2,v:ca.map(z=>z[0])},{t:'line',n:'Réel',c:'grad',w:3.5,area:1,glow:1,dot:1,v:ca.map(z=>z[1])}]});
+  chart($('fB'),{label:'Bénéfice',series:[{t:'bar',n:'Prévisionnel',c:'#e3dff2',v:bn.map(z=>z[0])},{t:'bar',n:'Réel',c:'#14b47c',v:bn.map(z=>z[1])}]});
+  chart($('fT'),{label:'Trésorerie et balance client',zoom:1,series:[{t:'line',n:'Trésorerie',c:'#2f6bff',w:3,glow:1,dot:0,v:tr.map(z=>z[1])},{t:'line',n:'Balance client',c:'#c935a6',w:3,glow:1,v:bl.map(z=>z[1])}]});
+}
+// commandes
+
+// Lecture rapide
+const sum=(a,i,to,from=0)=>a.slice(from,to+1).reduce((t,x)=>t+(x[i]??0),0);
+const pctS=v=>(v>=0?'+':'')+pc1(v)+' %';
+function projection(S){
+  const asof=Math.min(cur.m,lastReal()),ca=series('ca',S),mg=series('marge',S),ch=series('charges',S);
+  const pr=(a)=>{const r=sum(a,1,asof),p=sum(a,0,asof),rest=sum(a,0,11,asof+1),k=p?r/p:1;return {ytd:r,proj:r+rest*k,obj:sum(a,0,11),k}};
+  const c=pr(ca),m=pr(mg),chP=sum(ch,1,asof)+sum(ch,0,11,asof+1),chO=sum(ch,0,11);
+  return {asof,ca:c,marge:m,ben:{ytd:sum(mg,1,asof)-sum(ch,1,asof),proj:m.proj-chP,obj:m.obj-chO},caS:ca};
+}
+function renderQuick(){
+  const S=cur.soc,lab=S==='Groupe'?'Groupe':S,lr=lastReal(),m=Math.min(cur.m,lr),a=agg(m,S),N=YEAR-1,hasN1=data.some(d=>d.y===N);
+  $('qTitle').textContent=`À retenir · ${lab} · ${MOIS[m]} ${YEAR}`;
+  $('qNote').textContent=cur.m>lr?`Le réel de ${MOIS[cur.m]} n'est pas encore connu : la lecture porte sur ${MOIS[m]}, dernier mois clôturé.`:'Synthèse calculée automatiquement à partir des indicateurs du mois.';
+  const L=[],add=(t,h)=>L.push([t,h]),tone=(d,inv,th=1)=>Math.abs(d)<th?'neu':((inv?d<0:d>0)?'ok':'ko');
+  const caP=(a.ca[1]-a.ca[0])/a.ca[0]*100;
+  add(tone(caP),Math.abs(caP)<1?`Le CA de ${MOIS[m]} atteint <b>${keur(a.ca[1])}</b>, en ligne avec le prévisionnel (${pctS(caP)}).`:`Le CA de ${MOIS[m]} atteint <b>${keur(a.ca[1])}</b>, soit <b>${pc1(Math.abs(caP))} %</b> ${caP>0?'au dessus':'en dessous'} du prévisionnel.`);
+  const bd=a.ben[1]-a.ben[0];
+  add(a.ben[1]<0?'ko':tone(bd,0,1000),`Le bénéfice du mois s'établit à <b>${keur(a.ben[1])}</b>, ${bd>=0?'+':''}${Math.abs(bd)<5000?eur(bd):keur(bd)} par rapport au prévisionnel.`);
+  const cov=a.ca[1]/a.pm[1]*100;
+  add(cov>=100?'ok':'ko',cov>=100?`Le CA couvre le point mort à <b>${Math.round(cov)} %</b> : le mois est bénéficiaire avec ${keur(a.ca[1]-a.pm[1])} de marge de sécurité.`:`Le CA ne couvre le point mort qu'à <b>${Math.round(cov)} %</b> : il manque ${keur(a.pm[1]-a.ca[1])}.`);
+  if(m>0){const t0=agg(m-1,S).treso[1],d=a.treso[1]-t0;if(t0!=null)add(tone(d,0,2000),`La trésorerie fin de mois ${d>=0?'progresse':'recule'} de <b>${keur(Math.abs(d))}</b> par rapport à ${MOIS[m-1]}, à ${keur(a.treso[1])}.`)}
+  const blP=(a.balance[1]-a.balance[0])/a.balance[0]*100;
+  add(blP>2?'ko':blP<-2?'ok':'neu',blP>2?`La balance client dépasse le prévisionnel de <b>${keur(a.balance[1]-a.balance[0])}</b> (${pctS(blP)}) : des retards de paiement sont à surveiller.`:blP<-2?`La balance client est inférieure au prévisionnel de <b>${keur(a.balance[0]-a.balance[1])}</b> : les encaissements sont en avance.`:`La balance client est conforme au prévisionnel (${pctS(blP)}).`);
+  if(S==='Groupe'){const r=SOC.map(s=>{const b=agg(m,s);return [s,(b.ca[1]-b.ca[0])/b.ca[0]*100]}).sort((x,y)=>y[1]-x[1]);
+    add('neu',`Meilleur écart au prévisionnel : <b>${esc(r[0][0])}</b> (${pctS(r[0][1])}). Plus faible : <b>${esc(r[2][0])}</b> (${pctS(r[2][1])}).`)}
+  const P=projection(S),pp=P.ca.proj/P.ca.obj*100;
+  add(pp>=100?'ok':pp<97?'ko':'neu',`À ce rythme, le CA annuel atterrirait à <b>${keur(P.ca.proj)}</b>, soit <b>${pc1(pp)} %</b> de l'objectif de ${keur(P.ca.obj)}.`);
+  if(hasN1){const c1=sum(series('ca',S),1,m),c0=sum(series('ca',S,N),1,m),v=(c1-c0)/c0*100;add(tone(v),`Le CA cumulé à fin ${MOIS[m]} ${v>=0?'progresse':'recule'} de <b>${pc1(Math.abs(v))} %</b> par rapport à ${N} (${keur(c1)} contre ${keur(c0)}).`)}
+  const ic={ok:'✓',ko:'!',neu:'i'};
+  $('qList').innerHTML=L.map(([t,h])=>`<li><span class="ic ${t}" aria-label="${t==='ok'?'favorable':t==='ko'?'à surveiller':'information'}">${ic[t]}</span><span>${h}</span></li>`).join('');
+  // projection
+  $('qProjNote').textContent=`Réel cumulé jusqu'à ${MOIS[P.asof]}, puis prévisionnel des mois restants ajusté au rythme constaté (${pctS((P.ca.k-1)*100)} sur le CA). Objectif : total du prévisionnel ${YEAR}.`;
+  $('qProj').innerHTML=[['Chiffre d\'affaires',P.ca],['Marge',P.marge],['Bénéfice',P.ben]].map(([l,o])=>{const mx=Math.max(o.proj,o.obj,o.ytd)*1.06||1,r=o.proj/o.obj*100,cl=r>=100?'up':r>=97?'na':'dn';
+    return `<div class="row"><div class="hd"><span class="l">${l}</span><span><span class="v num">${keur(o.proj)}</span> <span class="chip ${cl} num">${pc1(r)} % de l'objectif</span></span></div>
+    <div class="track"><i style="left:0;width:${Math.max(0,o.proj/mx*100)}%;background:rgba(201,53,166,.22)"></i><i style="left:0;width:${Math.max(0,o.ytd/mx*100)}%;background:var(--grad)"></i><span class="o" style="left:${o.obj/mx*100}%"></span></div>
+    <small class="num">Réalisé ${keur(o.ytd)} · Objectif ${keur(o.obj)}</small></div>`}).join('');
+  // N-1
+  $('n1Title').textContent=hasN1?`Comparaison avec ${N}`:`Comparaison avec ${N} (données ${N} non importées)`;
+  $('n1A').textContent=`${MOIS[m]} ${YEAR}`;$('n1B').textContent=`${MOIS[m]} ${N}`;$('lgA').textContent=`CA ${YEAR}`;$('lgB').textContent=`CA ${N}`;
+  if(hasN1){const b=agg(m,S,N),R=[['CA du mois',a.ca[1],b.ca[1]],['CA cumulé',sum(series('ca',S),1,m),sum(series('ca',S,N),1,m)],['Marge du mois',a.marge[1],b.marge[1]],['Marge cumulée',sum(series('marge',S),1,m),sum(series('marge',S,N),1,m)],['Bénéfice du mois',a.ben[1],b.ben[1]],['Bénéfice cumulé',sum(series('ben',S),1,m),sum(series('ben',S,N),1,m)],['Trésorerie fin de mois',a.treso[1],b.treso[1]],['Balance client',a.balance[1],b.balance[1],1]];
+    $('n1').innerHTML=R.map(([l,x,y,inv])=>{const v=(x-y)/Math.abs(y)*100,good=inv?v<=0:v>=0;return `<tr><td>${l}</td><td class="num">${keur(x)}</td><td class="num">${keur(y)}</td><td class="num ${good?'ok':'ko'}">${pctS(v)}</td></tr>`}).join('')}
+  else $('n1').innerHTML='<tr><td colspan="4">Ajoutez les lignes de l\'année précédente dans l\'import CSV.</td></tr>';
+}
+function drawQuick(){
+  if($('vQuick').hidden)return;const S=cur.soc,P=projection(S),ca=P.caS;let c=0;const cum=ca.map(x=>c+=x[0]);let r=0;const real=ca.map((x,i)=>i<=P.asof?(r+=x[1]??0):null);
+  let pj=real[P.asof];const proj=ca.map((x,i)=>i<P.asof?null:i===P.asof?pj:(pj+=x[0]*P.ca.k));
+  chart($('fProj'),{label:'CA cumulé, projection et objectif',series:[{t:'line',n:'Objectif cumulé',c:'#9d98c0',d:1,w:2,v:cum},{t:'line',n:'Projection',c:'#c935a6',w:2.5,v:proj},{t:'line',n:'Réel cumulé',c:'grad',w:3.5,area:1,glow:1,v:real}]});
+  const N=YEAR-1;if(data.some(d=>d.y===N))chart($('fN1'),{label:'CA mensuel comparé',zoom:1,series:[{t:'line',n:'CA '+N,c:'#9d98c0',d:1,w:2,v:series('ca',S,N).map(z=>z[1])},{t:'line',n:'CA '+YEAR,c:'grad',w:3.5,glow:1,area:1,dot:1,v:series('ca',S).map(z=>z[1])}]});
+  else $('fN1').innerHTML='';
+}
+function setTab(q){$('tabD').setAttribute('aria-selected',!q);$('tabQ').setAttribute('aria-selected',q);$('vDash').hidden=q;$('vQuick').hidden=!q;drawAll()}
+$('tabD').onclick=()=>setTab(false);$('tabQ').onclick=()=>setTab(true);
+function setMonth(i){cur.m=i;$('months').querySelectorAll('button').forEach((b,j)=>b.setAttribute('aria-pressed',j===i));render()}
+function buildMonths(){const lr=lastReal();$('months').innerHTML=MOIS.map((m,i)=>`<button class="${i>lr?'fut':''}" aria-pressed="${i===cur.m}">${m} ${YEAR}</button>`).join('');$('months').querySelectorAll('button').forEach((b,i)=>b.onclick=()=>setMonth(i));const sel=$('months').children[cur.m];$('months').scrollLeft=sel.offsetLeft-$('months').clientWidth/2+sel.clientWidth/2}
+const socEl=$('soc');socEl.innerHTML=['Groupe'].concat(SOC).map(s=>`<button data-v="${s}" aria-pressed="${s===cur.soc}">${s}</button>`).join('');
+socEl.onclick=e=>{const b=e.target.closest('button');if(!b)return;cur.soc=b.dataset.v;socEl.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
+const sd=$('sdtc');sd.onclick=e=>{const b=e.target.closest('button');if(!b)return;cur.sdtc=b.dataset.v;sd.querySelectorAll('button').forEach(x=>x.setAttribute('aria-pressed',x===b));render()};
+$('load').onclick=()=>{const msg=$('msg');try{const L=$('csv').value.trim().split(/\r?\n/).filter(l=>l.trim());if(L.length<2)throw new Error('Il faut un en-tête et au moins une ligne.');
+  const h=L[0].split(';').map(z=>z.trim().toLowerCase()),n=v=>v==null||v.trim()===''?null:Number(v.replace(/\s/g,'').replace(',','.'));
+  const out=L.slice(1).map(l=>{const c=l.split(';'),g=k=>c[h.indexOf(k)],ym=String(g('mois')).split('-'),y=+ym[0],m=+ym[1]-1,s=String(g('societe')).trim();if(!(m>=0&&m<12)||!(y>2000)||!SOC.includes(s))throw new Error('Ligne invalide : '+l.slice(0,60));const o={y,m,s};KEYS.forEach(k=>o[k]=[n(g(k+'_prev'))||0,n(g(k+'_reel'))]);return o});
+  data=out;YEAR=Math.max(...out.map(d=>d.y));cur.m=lastReal();buildMonths();$('demo').textContent='Données importées';render();msg.style.color='var(--ok)';msg.textContent=out.length+' lignes chargées.'}catch(err){msg.style.color='var(--ko)';msg.textContent=err.message}};
+cur.m=lastReal();buildMonths();render();
+let rt,lw=document.querySelector('main').clientWidth;new ResizeObserver(([e])=>{const w=Math.round(e.contentRect.width);if(w===lw)return;lw=w;clearTimeout(rt);rt=setTimeout(drawAll,120)}).observe(document.querySelector('main'));
+}
+</script>
+</body>
+</html>
